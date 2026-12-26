@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Program İndirme</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #140c26; color: #fff; margin: 0; padding: 24px; }
+    .card { max-width: 440px; margin: 0 auto; background: #23173d; border-radius: 16px; padding: 20px; }
+    .task { display: flex; justify-content: space-between; align-items: center; padding: 14px; margin: 10px 0; border-radius: 12px; background: #312154; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 0; background: #7c5cff; color: #fff; text-decoration: none; cursor: pointer; }
+    .dl { width: 100%; padding: 14px; margin-top: 14px; border-radius: 12px; border: 0; background: #22c55e; color: #0b1910; font-weight: 700; cursor: pointer; }
+    .dl:disabled { background: #4a3f66; color: #c7bfe0; opacity: 0.6; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Uygulama Adı</h2>
+    <p>İndirme bağlantısını açmak için aşağıdaki 2 adımı tamamlayın.</p>
+
+    <div class="task">
+      <span>1. Kanala abone ol</span>
+      <a class="btn" data-step="1" href="https://youtube.com/@muhittinkurulay?si=neNZlbjsoYoeL6UQ" target="_blank" rel="noopener">Aç</a>
+    </div>
+    <div class="task">
+      <span>2. Videoyu beğen</span>
+      <a class="btn" data-step="2" href="https://www.youtube.com/watch?v=VIDEO_ID" target="_blank" rel="noopener">Aç</a>
+    </div>
+
+    <button id="downloadBtn" class="dl" disabled>İndirmeyi Başlat</button>
+  </div>
+
+  <script>
+    const done = new Set();
+    const btn = document.getElementById("downloadBtn");
+    document.querySelectorAll("[data-step]").forEach((el) => {
+      el.addEventListener("click", () => {
+        done.add(el.dataset.step);
+        el.textContent = "Açıldı";
+        if (done.size >= 2) btn.disabled = false;
+      });
+    });
+    btn.addEventListener("click", () => {
+      if (!btn.disabled) window.location.href = "https://github.com/muhittinkurulay-hub/Kursofttxt/releases/download/Kursofttxt/KursoftTXT-debug.apk";
+    });
+  </script>
+</body>
+</html>
