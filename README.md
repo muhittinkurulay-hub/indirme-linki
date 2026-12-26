@@ -1,1 +1,0 @@
-# indirme-linki
