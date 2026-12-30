@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Program İndirme</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #140c26; color: #fff; margin: 0; padding: 24px; }
+    .card { max-width: 440px; margin: 0 auto; background: #23173d; border-radius: 16px; padding: 20px; box-sizing: border-box; }
+    .task { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px; margin: 10px 0; border-radius: 12px; background: #312154; }
+    .task.done { background: #1f3b2e; border: 1px solid #22c55e; }
+    .btn { padding: 8px 14px; border-radius: 8px; border: 0; background: #7c5cff; color: #fff; text-decoration: none; cursor: pointer; white-space: nowrap; }
+    .btn.done { background: #22c55e; color: #0b1910; font-weight: 700; }
+    .dl { display: block; width: 100%; box-sizing: border-box; text-align: center; padding: 14px; margin-top: 14px; border-radius: 12px; border: 0; background: #22c55e; color: #0b1910; font-weight: 700; text-decoration: none; cursor: pointer; }
+    .dl.disabled { background: #4a3f66; color: #c7bfe0; opacity: 0.6; cursor: not-allowed; pointer-events: none; }
+    .note { font-size: 13px; color: #c7bfe0; margin-top: 14px; line-height: 1.4; }
+    .reset { background: transparent; border: 0; color: #a799cc; font-size: 12px; margin-top: 10px; cursor: pointer; text-decoration: underline; padding: 0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Uygulama Adı</h2>
+    <p>İndirme bağlantısını açmak için aşağıdaki 2 adımı tamamlayın.</p>
+
+    <div class="task" id="task-1">
+      <span>1. Kanala abone ol</span>
+      <a class="btn" data-step="1" href="https://youtube.com/@muhittinkurulay?si=zRNXeAWVw85J1CCi" target="_blank" rel="noopener noreferrer">Aç</a>
+    </div>
+
+    <div class="task" id="task-2">
+      <span>2. Videoyu beğen</span>
+      <a class="btn" data-step="2" href="https://youtu.be/xXqWB8yU1NU" target="_blank" rel="noopener noreferrer">Aç</a>
+    </div>
+
+    <a id="downloadBtn" class="dl disabled" aria-disabled="true" tabindex="-1">İndirmeyi Başlat</a>
+
+    <p class="note">
+      Linke tıklayınca YouTube uygulaması açılırsa işlem sonrası bu sayfaya geri dönün; ilerlemeniz kaydedilir. Pencere kapanırsa bu sayfayı Chrome/Safari'de açmayı deneyin.
+    </p>
+    <button type="button" id="resetBtn" class="reset">Adımları sıfırla</button>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "kursoft_txt_completed_steps_v1";
+    const DOWNLOAD_URL = "https://github.com/muhittinkurulay-hub/Kursofttxt/releases/download/Kursofttxt/KursoftTXT.apk";
+    const REQUIRED_STEPS = ["1", "2"];
+
+    const dlBtn = document.getElementById("downloadBtn");
+    const resetBtn = document.getElementById("resetBtn");
+
+    function loadSteps() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(parsed) ? parsed : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveSteps(stepSet) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(stepSet)));
+      } catch (e) {
+        // Depolama engelliyse sessizce geç
+      }
+    }
+
+    const done = loadSteps();
+
+    function render() {
+      REQUIRED_STEPS.forEach((step) => {
+        const btn = document.querySelector(`[data-step="${step}"]`);
+        const row = document.getElementById(`task-${step}`);
+        const isDone = done.has(step);
+
+        if (btn) {
+          btn.textContent = isDone ? "Tamamlandı ✓" : "Aç";
+          btn.classList.toggle("done", isDone);
+        }
+        if (row) {
+          row.classList.toggle("done", isDone);
+        }
+      });
+
+      const allDone = REQUIRED_STEPS.every((step) => done.has(step));
+      if (allDone) {
+        dlBtn.classList.remove("disabled");
+        dlBtn.setAttribute("href", DOWNLOAD_URL);
+        dlBtn.setAttribute("aria-disabled", "false");
+        dlBtn.removeAttribute("tabindex");
+      } else {
+        dlBtn.classList.add("disabled");
+        dlBtn.removeAttribute("href");
+        dlBtn.setAttribute("aria-disabled", "true");
+        dlBtn.setAttribute("tabindex", "-1");
+      }
+    }
+
+    document.querySelectorAll("[data-step]").forEach((el) => {
+      el.addEventListener("click", () => {
+        done.add(el.dataset.step);
+        saveSteps(done);
+        render();
+      });
+    });
+
+    resetBtn.addEventListener("click", () => {
+      done.clear();
+      saveSteps(done);
+      render();
+    });
+
+    // Sayfa açıldığında ve arka plandan geri dönüldüğünde durumu yenile
+    window.addEventListener("pageshow", () => {
+      const latest = loadSteps();
+      latest.forEach((s) => done.add(s));
+      render();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        const latest = loadSteps();
+        latest.forEach((s) => done.add(s));
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
